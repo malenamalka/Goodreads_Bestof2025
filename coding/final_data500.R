@@ -297,6 +297,7 @@ ui <- navbarPage(
           plotOutput("rank_pages_dist", height = 320)
         )
       ),
+      # graph row 2
       fluidRow(
         column(
           6,
@@ -695,7 +696,7 @@ server <- function(input, output, session) {
   
   output$rank_genre_top <- renderPlot({
     gc <- rank_genre_counts() %>%
-      mutate(genre_f = reorder(genre, n))   # same ordering as the plot
+      mutate(genre_f = reorder(genre, n)) 
     
     validate(need(nrow(gc) > 0, "No data available for this filter combination."))
     
@@ -780,7 +781,7 @@ server <- function(input, output, session) {
       theme(panel.grid.minor = element_blank())
   }, res = 96)
   
-  # ---- Download: full filtered Ranking Analysis data ----
+  # Download: full filtered Ranking Analysis data
   output$download_rank_csv <- downloadHandler(
     filename = function() {
       paste0("ranking_analysis_filtered_top", input$rank_topn_r, ".csv")
@@ -803,7 +804,7 @@ server <- function(input, output, session) {
     lvl[idx]
   })
   
-  # ---- Download: clicked genre table ----
+  # Download: clicked genre table
   output$download_clicked_genre_csv <- downloadHandler(
     filename = function() {
       g <- tryCatch(chosen_genre_r(), error = function(e) "clicked_genre")
