@@ -1,0 +1,86 @@
+---
+title: "first_visuals"
+output: html_document
+date: "2025-12-10"
+---
+
+```{r}
+library(ggplot2)
+library(dplyr)
+
+all_books_final <- read_csv('/Users/malenamalka/Documents/Data_500/Data/final_data_gr2025.csv')
+all_books_final
+```
+
+```{r}
+library(dplyr)
+
+all_books_final <- all_books_final %>%
+  rename(
+    avg_rating    = `Average Rating`,
+    total_ratings = `Total Ratings`,
+    total_votes   = `Total Votes`
+  )
+all_books_final
+```
+```{r}
+colnames(all_books_final)
+```
+
+
+```{r}
+write_csv(all_books_final, '/Users/malenamalka/Documents/Data_500/Data/final_data_gr2025.csv')
+```
+
+
+```{r}
+genre_counts <- all_books_final %>%
+  group_by(genre) %>%
+  summarise(n = n()) %>%
+  arrange(desc(n)) %>%
+  head(10)
+
+ggplot(genre_counts, aes(x = reorder(genre, n), y = n)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Most Popular Genres by amount",
+    x = "Genre",
+    y = "Number of Books"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
+```{r}
+top10_genres <- genre_counts$genre
+
+avg_rating_top10 <- all_books_final %>%
+  filter(genre %in% top10_genres) %>%
+  group_by(genre) %>%
+  summarise(avg_rating = mean(average_rating, na.rm = TRUE)) %>%
+  arrange(avg_rating)
+
+ggplot(avg_rating_top10, aes(x = reorder(genre, avg_rating), y = avg_rating)) +
+  geom_col(fill = "darkseagreen3") +
+  coord_flip() +
+  labs(
+    title = "Average Ratings for the 10 Most Popular Genres",
+    x = "Genre",
+    y = "Average Rating"
+  ) +
+  theme_minimal(base_size = 14) 
+```
+
+```{r}
+ggplot(all_books_final %>% filter(genre %in% top10_genres),
+       aes(x = genre, y = average_rating)) +
+  geom_boxplot(fill = "darkseagreen3") +
+  coord_flip() +
+  labs(
+    title = "Rating Distribution for the 10 Most Popular Genres",
+    x = "Genre",
+    y = "Average Rating"
+  ) +
+  theme_minimal(base_size = 14)
+```
+
